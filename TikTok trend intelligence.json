@@ -1,0 +1,387 @@
+{
+  "name": "TikTok trend intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -416,
+        -112
+      ],
+      "id": "93ba92c9-ea70-4fd5-af9c-c741f43c8897",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/clockworks~tiktok-scraper/runs?token=apify_api_6R41Cfxmbd3S8dB7xRhS40JKHRTVDG2wvmvg",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    hashtags: $('Config').first().json.hashtags,\n    resultsPerPage: 10,\n    maxRequestRetries: 3,\n    region: $('Config').first().json.countryCode\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -32,
+        -112
+      ],
+      "id": "e78592bf-523d-4987-9b46-dcb551e5ab69",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/clockworks~tiktok-scraper/runs/last/dataset/items?token=apify_api_6R41Cfxmbd3S8dB7xRhS40JKHRTVDG2wvmvg",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        336,
+        -112
+      ],
+      "id": "91a56fbf-3e17-4fe5-ab13-2239717bdc92",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst items = $input.all();\n\nreturn items.slice(0, 7).map(item => {\n  return {\n    json: {\n      hashtag: item.json.hashtag || \"Dataanalysis\",\n      description: item.json.text || \"\",\n      views: item.json.playCount || 0,\n      likes: item.json.diggCount || 0\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        -112
+      ],
+      "id": "ccd038bd-e22c-4eb4-8015-c99c9204e1ec",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        -112
+      ],
+      "id": "f9f86652-8f04-48f8-a504-4d206fa8a7e9",
+      "name": "Wait",
+      "webhookId": "f7f60624-3df6-4286-ba01-dd521daed10d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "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"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    model: \"claude-haiku-4-5-20251001\",\n    max_tokens: 1024,\n    messages: [\n      {\n        role: \"user\",\n        content: \"You are a creative strategist targeting audiences in \" + $('Config').first().json.country + \". Here is a trending TikTok video in the \" + $json.hashtag + \" niche. Description: \" + $json.description + \". Views: \" + $json.views + \". Generate 3 fresh content ideas tailored for a \" + $('Config').first().json.country + \" audience. For each idea give: a scroll-stopping hook, video format, and call to action. Keep it short and punchy.\"\n      }\n    ]\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        -112
+      ],
+      "id": "6409cd88-79c7-46fb-9f5f-bd45c3bec44c",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "14be6c3e-acfe-4489-a7f2-d88deee96f91",
+              "leftValue": "={{ $json.role }}",
+              "rightValue": "assistant",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        944,
+        -112
+      ],
+      "id": "61145609-45ed-40c5-8d02-eaad8a4d9f27",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "enyisuccesskel@gmail.com",
+        "subject": "={{ $('Code in JavaScript').first().json.hashtag }} TikTok Trend Report — {{ $now.toFormat('dd MMM yyyy') }}",
+        "message": "=<h2>Your Daily TikTok Trend Report 🎯</h2>\n\n<p>Good morning! Fresh content ideas have been generated for your team today.</p>\n\n<p><strong>Niche:</strong> {{ $('Code in JavaScript').first().json.hashtag }}</p>\n<p><strong>Top Trend Views:</strong> {{ $('Code in JavaScript').first().json.views }}</p>\n\n<h3>Snippet of Today's Ideas</h3>\n<p>{{ $('HTTP Request2').first().json.content[0].text.slice(0, 300) }}...</p>\n\n<p>👉 <a href=\"https://docs.google.com/spreadsheets/d/1UoM4oY9LDrHkSMf0JiCAtfOTyYP6sGwDTrU1-vs-kkI/edit?gid=0#gid=0\">Click here to view your full content ideas bank</a></p>\n\n<hr/>\n<p><small>Auto-generated every morning at 8am.</small></p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        96
+      ],
+      "id": "5ebfc41a-11be-4b2a-a0ce-a4e2d7072726",
+      "name": "Send a message",
+      "webhookId": "97a9174e-9887-4239-bd90-a6970ccbe865",
+      "executeOnce": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NaRE4HVg1JB5AY8E",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UoM4oY9LDrHkSMf0JiCAtfOTyYP6sGwDTrU1-vs-kkI",
+          "mode": "list",
+          "cachedResultName": "Beauty Tips content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UoM4oY9LDrHkSMf0JiCAtfOTyYP6sGwDTrU1-vs-kkI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 559379235,
+          "mode": "list",
+          "cachedResultName": "Data Analysis tips",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UoM4oY9LDrHkSMf0JiCAtfOTyYP6sGwDTrU1-vs-kkI/edit#gid=559379235"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Data": "={{ $now }}",
+            "Hashtags": "={{ $('Code in JavaScript').first().json.hashtag }}",
+            "Views": "={{ $('Code in JavaScript').first().json.views }}",
+            "Content ideas": "={{ $json.content[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hashtags",
+              "displayName": "Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Views",
+              "displayName": "Views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Content ideas",
+              "displayName": "Content ideas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        96
+      ],
+      "id": "643c5828-4e1a-44ac-a9a9-77cd9aef2936",
+      "name": "Append row in sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Ogl3MuY4U8gkamNx",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nreturn [\n  {\n    json: {\n      country: \"Nigeria\",\n      countryCode: \"NG\",\n      hashtags: [ \"Dataanalysis\", \"Dataanalyst\"],\n      niche: \"Data\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -112
+      ],
+      "id": "bc3608af-fdad-404d-81ed-421923aea220",
+      "name": "Config"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e783edf7-5786-4a67-84ba-8ab7f448c74c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c103fa50c750de562e1e9e377b4cc80af88deb8f914b9783c17e4d39e5d3b65"
+  },
+  "id": "coniG3Ax1SUCKHVX",
+  "tags": []
+}
