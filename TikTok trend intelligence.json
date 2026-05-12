@@ -23,7 +23,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/clockworks~tiktok-scraper/runs?token=apify_api_6R41Cfxmbd3S8dB7xRhS40JKHRTVDG2wvmvg",
+        "url": "https://api.apify.com/v2/acts/clockworks~tiktok-scraper/runs?token=apify_api_YOUR_APIFY_KEY_HERE",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{\n  {\n    hashtags: $('Config').first().json.hashtags,\n    resultsPerPage: 10,\n    maxRequestRetries: 3,\n    region: $('Config').first().json.countryCode\n  }\n}}",
@@ -40,7 +40,7 @@
     },
     {
       "parameters": {
-        "url": "https://api.apify.com/v2/acts/clockworks~tiktok-scraper/runs/last/dataset/items?token=apify_api_6R41Cfxmbd3S8dB7xRhS40JKHRTVDG2wvmvg",
+        "url": "https://api.apify.com/v2/acts/clockworks~tiktok-scraper/runs/last/dataset/items?token=apify_api_YOUR_APIFY_KEY_HERE",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -92,7 +92,7 @@
             },
             {
               "name": "x-api-key",
-              "value": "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"
+              "value": "YOUR_ANTHROPIC_KEY_HERE"
             },
             {
               "name": "anthropic-version",
